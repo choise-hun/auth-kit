@@ -19,7 +19,9 @@
 - desk에 로그인했다고 doloop에 로그인되거나, 한쪽 토큰이 다른 쪽에서 통하면 안 된다.
 - DB는 앱마다 따로 둔다. 이 표에 없는 앱은 전용 프로젝트를 기본으로 한다.
 - kit은 앱에 넣어 빌드하는 코드다. 따로 띄우는 서버가 아니므로 앱을 어디에 배포하든 같다.
+- libproject는 [`choise-hun/libproject`](https://github.com/choise-hun/libproject)를 말한다. 원래의 팀 저장소와 그 배포, Supabase 프로젝트는 바꾸지 않는다.
 - libproject 서버는 Python이라 이 kit을 쓰지 않는다. 자기 검증 코드에 J8과 같은 규칙을 넣는다.
+- libproject 서버는 로그아웃한 세션을 거르려고 앱 DB에서 Supabase의 `auth.sessions`를 직접 읽는다. DB를 Supabase와 나누면 이 방식을 쓸 수 없으므로 AK-8 명세에서 대신할 방법을 정한다.
 
 **성공 기준**
 
