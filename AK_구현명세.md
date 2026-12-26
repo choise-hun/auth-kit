@@ -196,7 +196,7 @@ kit을 적용하는 단계(AK-2, AK-3)의 변경이다. 웹 두 줄은 보류한
 | --- | --- | --- |
 | AK-1 | 저장소, 서버 모듈, `0.1.0` 배포 | V1~V4 |
 | AK-3 | doloop 서버 적용 | V6, V7 |
-| AK-6 | desk를 전용 Supabase와 kit으로 전환 | 단계 명세에서 정한다. V14 포함 |
+| AK-6 | desk를 전용 Supabase와 kit으로 전환 | [AK-6 명세](AK-6_구현명세.md) §8·§9. V14 포함 |
 | AK-2 | drawyourhtml 서버 적용 | V5, V7 |
 | AK-7 | **관문:** 프로젝트 하나로 앱별 토큰을 구분할 수 있는지 실제로 시험 | V15 |
 | AK-8 | drawyourhtml·libproject 묶기 | 단계 명세에서 정한다. V14 포함 |
@@ -248,3 +248,4 @@ AK-5는 AK-4 운영 뒤에 판단한다. doloop `lib/auth.ts`에서 실제로 �
 | 배포할 때 GitHub Release에 접근하지 못하면 빌드 실패 | 이미 실행 중인 앱에는 영향 없음. 소스 저장소도 같은 GitHub이라 새로운 종류의 의존은 아니다 |
 | doloop에서 다른 작업(DCR)이 진행 중이라 충돌 | AK-3은 `auth/`와 import만 바꾼다. 시작할 때 열린 PR을 먼저 확인 |
 | 저장소가 공개라 약점이 드러남 | 앱 코드도 이미 공개다. 운영 주소, 내부 구성, 고치지 않은 약점은 kit 저장소에 적지 않는다 |
+| Supabase가 새 프로젝트의 기본 서명 키를 Ed25519로 바꾸려 한다([supabase#52704](https://github.com/supabase/supabase/pull/52704), 2026-12-26 현재 미머지). kit은 ES256·RS256만 받아 정상 토큰도 401이 된다 | 프로젝트를 만들거나 키를 교체할 때 JWKS의 `alg`를 먼저 확인한다. 맞지 않으면 ES256 키를 쓰거나 kit에 EdDSA를 더한다 |
