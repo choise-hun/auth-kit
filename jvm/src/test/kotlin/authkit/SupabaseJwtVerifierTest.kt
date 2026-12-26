@@ -148,7 +148,7 @@ class SupabaseJwtVerifierTest {
 
     @Test
     fun `J2 취소는 토큰 거절로 바꾸지 않는다`() {
-        val verifier = t.verifier { throw CancellationException("cancelled") }
+        val verifier = t.verifier(provider = { throw CancellationException("cancelled") })
         assertFailsWith<CancellationException> { runBlocking { verifier.verifyToken(token()) } }
     }
 
@@ -159,5 +159,35 @@ class SupabaseJwtVerifierTest {
         val config = assertNotNull(SupabaseAuthConfig.fromEnvOrNull(mapOf("SUPABASE_URL" to " https://testproj.supabase.co/ ")))
         assertEquals(t.ISSUER, config.issuer)
         assertEquals("authenticated", config.audience)
+        assertNull(config.allowedClientIds)
+    }
+
+    @Test
+    fun `V13 허용한 앱의 토큰만 받는다`() {
+        val verifier = t.verifier(allowedClientIds = setOf("app-a", "app-a-mobile"))
+        fun check(token: String) = runBlocking { verifier.verifyToken(token) }
+
+        assertEquals(id, check(token("client_id" to "\"app-a\"")).id)
+        assertEquals(id, check(token("client_id" to "\"app-a-mobile\"")).id)
+        val rejected = listOf(null, "null", "\"app-b\"", "\"APP-A\"", "\"app-a \"", "\"\"", "1", "[\"app-a\"]", "{}")
+        for (value in rejected) {
+            val e = assertFailsWith<InvalidTokenException>("$value") { check(token("client_id" to value)) }
+            assertEquals("이 앱에서 발급받은 토큰이 아닙니다.", e.message, "$value")
+        }
+        // 서명 검사가 먼저다. client_id만 맞춘 위조 토큰은 통과하지 못한다
+        val forged = t.sign(t.header(), t.payload(sub, "client_id" to "\"app-a\""), t.otherEc.private)
+        assertEquals("토큰 서명 검증에 실패했습니다.", assertFailsWith<InvalidTokenException> { check(forged) }.message)
+    }
+
+    @Test
+    fun `V13 목록을 정하지 않으면 client_id를 보지 않는다`() {
+        for (value in listOf(null, "\"app-b\"", "[]")) assertEquals(id, verify(token("client_id" to value)).id)
+    }
+
+    @Test
+    fun `V13 빈 목록은 설정할 때 거절한다`() {
+        for (ids in listOf(emptySet(), setOf("app-a", " "))) {
+            assertFailsWith<IllegalArgumentException> { t.verifier(allowedClientIds = ids) }
+        }
     }
 }

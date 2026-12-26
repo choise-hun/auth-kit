@@ -1,6 +1,6 @@
 # auth-kit
 
-여러 앱이 함께 쓰는 Supabase 로그인 코드. 앱별 Supabase, 계정, DB는 따로 두고 코드만 공유한다.
+여러 앱이 함께 쓰는 Supabase 로그인 코드. 앱에 넣어 빌드하며 따로 띄우는 서버는 없다.
 
 - 명세: [AK_구현명세.md](AK_구현명세.md)
 - 진행: [진행_AK.md](진행_AK.md)
@@ -32,6 +32,16 @@ dependencies {
 ```
 
 jar에는 의존성 정보가 없다. 앱에 `kotlinx-serialization-json`과 `kotlinx-coroutines-core`가 있어야 한다(Ktor 3.6.2 앱은 이미 갖고 있다).
+
+### Supabase 프로젝트를 여러 앱이 함께 쓸 때
+
+앱 전용 프로젝트면 `SupabaseAuthConfig.fromEnvOrNull()`만 쓰면 된다. 프로젝트 하나를 함께 쓰는 앱은 자기 `client_id`를 반드시 정한다. 정하지 않으면 다른 앱의 토큰도 통과한다.
+
+```kotlin
+val config = SupabaseAuthConfig.fromEnvOrNull()?.copy(allowedClientIds = setOf("<이 앱의 client_id>"))
+```
+
+### 해시 대조
 
 해시는 `gradle/verification-metadata.xml`로 대조한다. 값은 Release의 `SHA256SUMS`에 있다.
 

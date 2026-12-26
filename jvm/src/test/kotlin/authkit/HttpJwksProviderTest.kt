@@ -2,10 +2,13 @@ package authkit
 
 import com.sun.net.httpserver.HttpServer
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import java.net.InetSocketAddress
 import java.net.URI
 import java.time.Duration
@@ -26,6 +29,7 @@ class HttpJwksProviderTest {
     @Volatile private var status = 200
     @Volatile private var body = t.jwks
     @Volatile private var beforeResponse: () -> Unit = {}
+    @Volatile private var midBody: () -> Unit = {}
 
     // 캐시 시간과 재조회 간격은 넘기지 않는다. 기본값(J6)을 검사한다
     private lateinit var provider: HttpJwksProvider
@@ -38,7 +42,12 @@ class HttpJwksProviderTest {
             beforeResponse()
             val bytes = body.toByteArray()
             exchange.sendResponseHeaders(status, bytes.size.toLong())
-            exchange.responseBody.use { it.write(bytes) }
+            exchange.responseBody.use {
+                it.write(bytes, 0, 1)
+                it.flush()
+                midBody()
+                it.write(bytes, 1, bytes.size - 1)
+            }
         }
         server.start()
         provider = HttpJwksProvider(URI("http://127.0.0.1:${server.address.port}/jwks"), clock)
@@ -127,6 +136,61 @@ class HttpJwksProviderTest {
         val others = List(19) { async(Dispatchers.IO) { provider.resolveKey(t.EC_KID) } }.awaitAll()
         release.countDown()
         assertTrue((others + first.await()).all { it != null })
+        assertEquals(2, requests.get())
+    }
+
+    /** 첫 조회를 붙잡아 둔 채 [count]개의 요청을 더 넣고, 모두 답하거나 기다리는 상태가 된 뒤 조회를 끝낸다. */
+    private fun resolveDuringFirstFetch(count: Int): List<JwkKey?> = runBlocking {
+        val arrived = CompletableDeferred<Unit>()
+        val release = CountDownLatch(1)
+        beforeResponse = {
+            arrived.complete(Unit)
+            release.await(4, TimeUnit.SECONDS)
+        }
+        val first = async(Dispatchers.IO) { provider.resolveKey(t.EC_KID) }
+        arrived.await()
+        val others = List(count) { async(start = CoroutineStart.UNDISPATCHED) { provider.resolveKey(t.EC_KID) } }
+        release.countDown()
+        others.awaitAll() + first.await()
+    }
+
+    @Test
+    fun `첫 조회 중에 들어온 요청은 기다렸다가 키를 받는다`() {
+        assertTrue(resolveDuringFirstFetch(19).all { it != null })
+        assertEquals(1, requests.get())
+    }
+
+    @Test
+    fun `첫 조회가 실패하면 기다리던 요청이 다시 조회하지 않는다`() {
+        status = 500
+        assertTrue(resolveDuringFirstFetch(19).all { it == null })
+        assertEquals(1, requests.get())
+    }
+
+    @Test
+    fun `응답 본문이 멈춰도 5초 뒤에는 끝난다`() {
+        val release = CountDownLatch(1)
+        midBody = { release.await(20, TimeUnit.SECONDS) }
+        try {
+            runBlocking { withTimeout(9_000) { assertNull(provider.resolveKey(t.EC_KID)) } }
+        } finally {
+            release.countDown()
+        }
+    }
+
+    @Test
+    fun `첫 조회가 취소되면 기다리던 요청이 이어서 조회한다`() = runBlocking {
+        val arrived = CompletableDeferred<Unit>()
+        val release = CountDownLatch(1)
+        beforeResponse = {
+            if (arrived.complete(Unit)) release.await(4, TimeUnit.SECONDS)
+        }
+        val first = async(Dispatchers.IO) { provider.resolveKey(t.EC_KID) }
+        arrived.await()
+        val waiting = async(start = CoroutineStart.UNDISPATCHED) { provider.resolveKey(t.EC_KID) }
+        first.cancelAndJoin()
+        assertNotNull(waiting.await())
+        release.countDown()
         assertEquals(2, requests.get())
     }
 }

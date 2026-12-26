@@ -6,6 +6,7 @@ import kotlinx.coroutines.future.await
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.*
 import java.math.BigInteger
 import java.net.URI
@@ -64,6 +65,7 @@ class StaticJwksProvider(keys: List<JwkKey>) : JwksProvider {
  * - HTTP 호출은 `withContext(Dispatchers.IO)`에서 수행하여 Ktor 작업 스레드를 블로킹하지 않는다.
  * - 성공 시각(`lastFetchedAt`)과 시도 시각(`lastAttemptAt`)을 분리하여, 조회 실패 시에도
  *   `minRefreshInterval` 동안 재조회를 억제한다.
+ * - 가진 키로 답할 수 없는 요청은 진행 중인 조회가 끝날 때까지 기다린다. 조회 전체는 5초로 제한한다.
  */
 class HttpJwksProvider(
     private val jwksUri: URI,
@@ -96,7 +98,8 @@ class HttpJwksProvider(
         }
 
         if (lastAttemptAt != Instant.EPOCH && Duration.between(lastAttemptAt, now) < minRefreshInterval) {
-            return currentMap[kid]
+            // 키가 없으면 돌아가지 않는다. 진행 중인 조회가 있으면 아래 잠금에서 그 결과를 기다린다
+            currentMap[kid]?.let { return it }
         }
 
         return refreshMutex.withLock {
@@ -112,14 +115,17 @@ class HttpJwksProvider(
             lastAttemptAt = nowInside
 
             try {
-                val body = withContext(Dispatchers.IO) {
-                    val req = HttpRequest.newBuilder(jwksUri)
-                        .timeout(Duration.ofSeconds(5))
-                        .header("Accept", "application/json")
-                        .GET()
-                        .build()
-                    val res = httpClient.sendAsync(req, HttpResponse.BodyHandlers.ofString()).await()
-                    if (res.statusCode() in 200..299) res.body() else null
+                // HttpRequest.timeout은 응답 헤더까지만 잰다. 본문이 멈춰도 끝나게 전체를 제한한다
+                val body = withTimeoutOrNull(FETCH_TIMEOUT.toMillis()) {
+                    withContext(Dispatchers.IO) {
+                        val req = HttpRequest.newBuilder(jwksUri)
+                            .timeout(FETCH_TIMEOUT)
+                            .header("Accept", "application/json")
+                            .GET()
+                            .build()
+                        val res = httpClient.sendAsync(req, HttpResponse.BodyHandlers.ofString()).await()
+                        if (res.statusCode() in 200..299) res.body() else null
+                    }
                 }
                 if (body != null) {
                     val parsed = JwksParser.parseJwks(body).associateBy { it.kid }
@@ -130,11 +136,17 @@ class HttpJwksProvider(
                     cachedKeys[kid]
                 }
             } catch (e: CancellationException) {
+                // 첫 조회를 하던 요청이 취소되면 다음 요청이 바로 이어서 조회하게 한다
+                if (cachedKeys.isEmpty()) lastAttemptAt = Instant.EPOCH
                 throw e
             } catch (_: Exception) {
                 cachedKeys[kid]
             }
         }
+    }
+
+    private companion object {
+        val FETCH_TIMEOUT: Duration = Duration.ofSeconds(5)
     }
 }
 
