@@ -50,8 +50,10 @@ object TestTokens {
 
     fun encode(text: String): String = encoder.encodeToString(text.toByteArray())
 
-    fun verifier(provider: JwksProvider = StaticJwksProvider.fromJwksJson(jwks)) =
-        SupabaseJwtVerifier(SupabaseAuthConfig(ISSUER, jwksProvider = provider, clock = Clock.fixed(NOW, ZoneOffset.UTC)))
+    fun verifier(allowedClientIds: Set<String>? = null, provider: JwksProvider = StaticJwksProvider.fromJwksJson(jwks)) =
+        SupabaseJwtVerifier(
+            SupabaseAuthConfig(ISSUER, jwksProvider = provider, clock = Clock.fixed(NOW, ZoneOffset.UTC), allowedClientIds = allowedClientIds)
+        )
 
     fun header(alg: String = "ES256", kid: String = EC_KID): String = """{"alg":"$alg","typ":"JWT","kid":"$kid"}"""
 
