@@ -5,4 +5,54 @@
 - 명세: [AK_구현명세.md](AK_구현명세.md)
 - 진행: [진행_AK.md](진행_AK.md)
 
-아직 배포한 버전은 없다.
+## 서버 모듈 (`jvm/`)
+
+JDK 21로 `cd jvm && ./gradlew build`를 실행하면 시험과 jar 생성을 함께 한다.
+
+앱의 `build.gradle.kts`에서 Release의 jar를 받는다.
+
+```kotlin
+repositories {
+    mavenCentral()
+    exclusiveContent {
+        forRepository {
+            ivy {
+                url = uri("https://github.com/choise-hun/auth-kit/releases/download")
+                patternLayout { artifact("v[revision]/[artifact]-[revision].[ext]") }
+                metadataSources { artifact() }
+            }
+        }
+        filter { includeGroup("authkit") }
+    }
+}
+
+dependencies {
+    implementation("authkit:auth-kit-jvm:<버전>")
+}
+```
+
+jar에는 의존성 정보가 없다. 앱에 `kotlinx-serialization-json`과 `kotlinx-coroutines-core`가 있어야 한다(Ktor 3.6.2 앱은 이미 갖고 있다).
+
+해시는 `gradle/verification-metadata.xml`로 대조한다. 값은 Release의 `SHA256SUMS`에 있다.
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<verification-metadata xmlns="https://schema.gradle.org/dependency-verification">
+   <configuration>
+      <verify-metadata>false</verify-metadata>
+      <verify-signatures>false</verify-signatures>
+      <trusted-artifacts>
+         <trust group="^(?!authkit$).*$" regex="true"/>
+      </trusted-artifacts>
+   </configuration>
+   <components>
+      <component group="authkit" name="auth-kit-jvm" version="<버전>">
+         <artifact name="auth-kit-jvm-<버전>.jar">
+            <sha256 value="<SHA256SUMS의 값>"/>
+         </artifact>
+      </component>
+   </components>
+</verification-metadata>
+```
+
+`v0.0.1-probe`는 Release로 받는 방식만 확인한 시험 파일이다. 앱에서 쓰지 않는다.
