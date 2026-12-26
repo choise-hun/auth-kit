@@ -9,7 +9,7 @@
 
 | 단계 | 내용 | 선행 | 저장소 | 상태 |
 | --- | --- | --- | --- | --- |
-| AK-1 | 저장소와 서버 모듈, 0.1.0 배포 | 명세 승인, 저장소 생성 승인 | auth-kit | **다음** |
+| AK-1 | 저장소와 서버 모듈, 0.1.0 배포 | 명세 승인, 저장소 생성 승인 | auth-kit | **진행 중**(PR 머지와 0.1.0 게시 대기) |
 | AK-2 | drawyourhtml 서버 적용 | AK-1 완료 | drawyourhtml | 대기 |
 | AK-3 | doloop 서버 적용 | AK-2 배포 뒤 이상 없음 | doloop | 대기 |
 | AK-4 | 웹 모듈과 drawyourhtml 웹 적용 | AK-2 완료 | auth-kit, drawyourhtml | 대기 |
@@ -103,3 +103,19 @@ auth-kit 저장소의 진행_AK.md 와 AK_구현명세.md 를 먼저 읽어.
 
 - 두 앱의 `main`을 읽어 비교했다. 앱 코드는 바꾸지 않았고 시험이나 빌드도 실행하지 않았다.
 - 미실행: AK-1~5 전부. Release로 받는 배포 방식은 미검증이다.
+
+### 2026-12-26 AK-1
+
+- 저장소를 만들고 두 문서를 옮겼다. 변경 불가 릴리스를 켰다.
+- **배포 방식 확인:** 시험용 `v0.0.1-probe`를 게시하고 두 앱의 원본 Dockerfile을 임시 사본에서 빌드했다. 앱 저장소는 바꾸지 않았다.
+
+| Dockerfile | 인증 없이 받기 | 해시가 다르면 실패 |
+| --- | --- | --- |
+| drawyourhtml `backend/Dockerfile` | 통과 | 통과 |
+| doloop `Dockerfile`(jar, tgz) | 통과 | jar 통과 |
+| drawyourhtml `frontend/Dockerfile`(tgz) | 통과. 공개 설정 3개는 가짜 값 | 통과(`npm ci` 단계만) |
+
+- **서버 모듈:** drawyourhtml `9ff1f0f`의 검증기를 `jvm/`으로 옮겼다. 바뀐 것은 패키지, 예외 형, `parseBearer` 분리, 주석이다.
+- **V1~V3:** 자동 시험 13개 통과(JDK 21).
+- **남은 일:** PR 머지 → `0.1.0` 게시 승인 → 두 Dockerfile에서 `0.1.0`으로 V4 확인.
+- **결정 대기:** 키 조회 중에 들어온 요청의 처리 1건. 지금은 기존 동작 그대로다.
