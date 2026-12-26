@@ -11,7 +11,7 @@
 | --- | --- | --- | --- | --- |
 | AK-1 | 저장소와 서버 모듈, 0.1.0 배포 | 명세 승인, 저장소 생성 승인 | auth-kit | **완료(2026-12-26)** |
 | AK-3 | doloop 서버 적용 | AK-1 완료 | doloop | **완료(2026-12-26)** |
-| AK-6 | desk를 전용 Supabase와 kit으로 전환 | AK-3 배포 뒤 이상 없음, 단계 명세 확정 | desk | **[명세](AK-6_구현명세.md) 작성(2026-12-26), 확정 대기.** 6a → 6b → 6c → 6d |
+| AK-6 | desk를 전용 Supabase와 kit으로 전환 | AK-3 배포 뒤 이상 없음, 단계 명세 확정 | desk | **[명세](AK-6_구현명세.md) 확정(2026-12-26).** 6a 완료 → **6b 구현 완료, desk PR 머지 대기** → 6c → 6d |
 | AK-2 | drawyourhtml 서버 적용 | AK-3 배포 뒤 이상 없음, 진행 중인 배포 작업 종료 | drawyourhtml | 대기 |
 | AK-7 | 관문: 앱별 토큰 구분 실제 시험 | 시험용 Supabase 프로젝트 생성 승인. 무료 자리 2개가 desk로 차므로 자리를 먼저 정한다 | auth-kit | 대기 |
 | AK-8 | drawyourhtml·libproject 묶기 | AK-2·AK-7 완료, 단계 명세 확정 | drawyourhtml, `choise-hun/libproject` | 대기(명세 없음) |
@@ -49,6 +49,38 @@ Git: 구현부터 PR과 CI·리뷰 확인까지 이 세션에서 해줘. push는
 끝나면 진행_AK.md를 갱신하고 AK-6b 시작문을 알려줘. AK-6b와 AK-2는 시작하지 않기.
 ```
 
+### AK-6b (desk 웹·앱)
+
+```text
+AUTH-kit AK-6b(desk 웹·앱의 이메일 로그인과 세션)를 진행해줘. 이번 범위는 AK-6b만이야.
+먼저 읽어: auth-kit 저장소(~/code/auth-kit-repo)의 진행_AK.md 와 AK-6_구현명세.md §2·§5~§11, desk 저장소의 CLAUDE.md, app/AGENTS.md, 개발산출물/결과/AK-6a_서버_토큰검증.md, 개발산출물/인수인계_메모.md, .team_docs/rules/frontend-state.md, frontend-ux.md.
+선행 조건: desk PR #51(AK-6a)이 머지됨. 머지되지 않았으면 멈추고 알려줘.
+먼저 할 일: auth-kit의 진행_AK.md에 AK-6a 결과(desk PR #51)와 이 시작문을 적어줘.
+작업 위치: ~/code/desk 는 건드리지 마. ~/code/desk-ak6 에서 main을 받아 step/AK-6b 브랜치로 시작해줘.
+시작하기 전에 확인: desk의 열린 PR과 login*, settings*, syncEngine.ts가 겹치는지. @supabase/auth-js의 현재 버전과 명세 A1·A4·A7의 동작이 그대로인지 공식 문서와 코드로 확인. 명세와 다르면 먼저 보고해줘.
+Supabase: desk 전용 무료 프로젝트를 서울 리전에 만들기. 생성 직전에 비용(월 0달러)을 보여 주고 확인받기. 만든 직후 JWKS의 alg가 ES256 또는 RS256인지 보고, 아니면 멈추고 묻기. 콘솔에서 내가 할 설정은 목록으로 알려줘.
+목표: AuthPort, 세션 저장, 이메일 로그인·가입·비밀번호 재설정, 복귀 처리. 바꿀 파일은 명세 §8의 6b 행이야. 화면은 시안을 먼저 확정받고 구현하기.
+검증: 명세 §9의 T9~T16. 화면은 직접 열어 조작하고 스크린샷으로 확인하기. 못 본 것은 미검증으로 적기.
+지킬 것: Google 로그인은 넣지 않기(AK-6c). 서버 코드와 Expo·Kotlin·Ktor 버전은 바꾸지 않기. 다른 앱의 Supabase, DB, 환경변수는 바꾸지 않기. 도커 볼륨과 기존 노트는 지우지 않기(AK-6d). secret 키와 service_role 키는 쓰지 않기.
+Git: 구현부터 PR과 CI·리뷰 확인까지 이 세션에서 해줘. push는 저장소마다 직전에 확인받기. PR 머지는 내가 할게.
+끝나면 진행_AK.md를 갱신하고 AK-6c 시작문을 알려줘. AK-6c와 AK-2는 시작하지 않기.
+```
+
+### AK-6c (desk Google 로그인)
+
+```text
+AUTH-kit AK-6c(desk 웹·앱의 Google 로그인)를 진행해줘. 이번 범위는 AK-6c만이야.
+먼저 읽어: auth-kit 저장소(~/code/auth-kit-repo)의 진행_AK.md 와 AK-6_구현명세.md §2·§5~§11, desk 저장소의 CLAUDE.md, app/AGENTS.md, 개발산출물/결과/AK-6b_이메일_로그인.md, 개발산출물/명세/화면계약_로그인.md, 개발산출물/인수인계_메모.md, .team_docs/rules/frontend-ux.md.
+선행 조건: desk의 AK-6b PR과 auth-kit의 docs/AK-6b PR이 머지됨. 머지되지 않았으면 멈추고 알려줘.
+작업 위치: ~/code/desk 는 건드리지 마. ~/code/desk-ak6 에서 main을 받아 step/AK-6c 브랜치로 시작해줘.
+시작하기 전에 확인: desk의 열린 PR과 authPort*, login*, app.json이 겹치는지. expo-web-browser의 Expo 권장 버전, 명세의 Google 로그인 방식과 A10이 공식 문서와 맞는지. 명세와 다르면 먼저 보고해줘.
+목표: Google 로그인 버튼, 웹 이동과 복귀, 앱의 인증 창과 복귀, 취소와 오류 안내. provider_token은 저장하지 않기. 바꿀 파일은 명세 §8의 6c 행과 AK-6b에서 만든 authCore.ts, useLoginFlow.ts, 가짜 인증 서버(authorize 추가)야. 버튼 위치는 시안을 먼저 확정받고 구현하기.
+검증: 명세 §9의 T17~T19와 AK-6b의 E2E 전체. iOS 시뮬레이터에서 직접 조작하고 스크린샷으로 확인하기. 못 본 것은 미검증으로 적기.
+지킬 것: 실제 프로젝트 로그인과 데이터 초기화는 하지 않기(AK-6d). 서버 코드와 Expo·Kotlin·Ktor 버전은 바꾸지 않기. 다른 앱의 Supabase, DB, 환경변수는 바꾸지 않기. 도커 볼륨과 기존 노트는 지우지 않기. secret 키, service_role 키, Google client secret은 코드와 채팅에 쓰지 않기. 콘솔에서 내가 할 설정은 목록으로 알려줘.
+Git: 구현부터 PR과 CI·리뷰 확인까지 이 세션에서 해줘. push는 저장소마다 직전에 확인받기. PR 머지는 내가 할게.
+끝나면 진행_AK.md를 갱신하고 AK-6d 시작문을 알려줘. AK-6d와 AK-2는 시작하지 않기.
+```
+
 ### AK-2
 
 ```text
@@ -63,7 +95,7 @@ auth-kit 저장소의 진행_AK.md 와 AK_구현명세.md 를 먼저 읽어.
 끝나면 진행_AK.md를 갱신하고 다음 단계 시작문을 알려줘.
 ```
 
-AK-8은 `choise-hun/libproject`를 새 폴더에 받아 진행한다. AK-6b~6d는 앞 단계가 끝날 때, AK-8은 단계 명세를 쓸 때, AK-7은 시험 프로젝트 생성을 승인받을 때 시작문을 만든다.
+AK-8은 `choise-hun/libproject`를 새 폴더에 받아 진행한다. AK-6d는 앞 단계가 끝날 때, AK-8은 단계 명세를 쓸 때, AK-7은 시험 프로젝트 생성을 승인받을 때 시작문을 만든다.
 
 ## 실행 기록
 
@@ -142,3 +174,20 @@ AK-8은 `choise-hun/libproject`를 새 폴더에 받아 진행한다. AK-6b~6d�
 - **시작문과 달랐던 점:** 사용자 표가 동기화 잠금에도, `JWT_SECRET`이 첨부 파일 주소 서명에도 쓰인다. 둘 다 그냥 지울 수 없어 대신할 방법을 명세에 적었다.
 - **메일 제약:** 2026-06-03 이후 만든 무료 프로젝트는 기본 메일의 문구를 바꿀 수 없어 코드 입력 대신 링크를 쓴다. 기본 메일은 조직 팀원에게만 가므로 공개 전에 SMTP가 필요하다.
 - **미검증:** 실제 Supabase 프로젝트에서의 동작 전부, Expo 앱에서의 SDK 실행, 회사 Windows PC에서 Release 받기.
+
+### 2026-12-26 AK-6a 완료
+
+- desk [PR #51](https://github.com/choise-hun/dontcleanmydesk/pull/51) 머지(`e42fb4b`). 서버는 kit `0.1.0`으로 토큰을 검증만 한다. 자세한 내용은 desk의 `개발산출물/결과/AK-6a_서버_토큰검증.md`에 있다.
+- **T1~T8:** 통과. 서버 시험 38개(H2), 인증·동기화 18개(PostgreSQL 17). T3·T4·T5는 두 DB 모두에서 봤다.
+- **AK-6b를 머지할 때까지 desk `main`의 로그인과 동기화는 동작하지 않는다.** 미배포라 사용자 영향은 없다.
+- **미검증:** 실제 Supabase 토큰(T20), 앱과 연결한 로그인(AK-6b), 도커 이미지 빌드, 회사 Windows PC에서 Release 받기.
+
+### 2026-12-26 AK-6b 구현 완료
+
+- desk 브랜치 `step/AK-6b`. 이메일 로그인, 가입, 재설정, 메일 링크 복귀를 `@supabase/auth-js` 2.121.0으로 한다. 자세한 내용은 desk의 `개발산출물/결과/AK-6b_이메일_로그인.md`에 있다.
+- **T9~T16:** 통과. 가짜 인증 서버를 썼다. 단위 시험 346개, E2E 259개. 기존 실패 1건(`W1-04`)은 desk `main`에서도 같다.
+- **Supabase:** 전용 프로젝트 `desk`를 서울 리전에 무료로 만들었다(Q7). JWKS의 `alg`는 ES256이다.
+- **시뮬레이터에서만 드러난 결함:** 로그인한 계정을 읽을 때마다 새 객체를 만들어 iOS 앱이 꺼졌다. 같은 값이면 같은 객체를 주도록 고쳤다.
+- **명세와 달랐던 점:** 웹에서도 세션 저장 파일을 따로 둬야 했고, 로그인 SDK를 서비스 워커의 미리 받기에서 빼야 했다. §8 표에 없는 파일은 desk 결과 문서에 적었다.
+- **미검증:** 실제 프로젝트 로그인과 메일(T20), 실기기의 메일 링크 복귀, Android 실행.
+- **콘솔에서 할 일(AK-6d 전까지):** Data API 끄기, 비밀번호 최소 8자, 복귀 주소 등록(`http://localhost:8081/login`, `dontcleanmydesk://login`). 이메일 확인은 켜 둔 채로, 익명 로그인은 꺼 둔 채로 둔다. Google 설정은 AK-6c에서 한다.
