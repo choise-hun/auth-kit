@@ -12,7 +12,7 @@
 | AK-1 | 저장소와 서버 모듈, 0.1.0 배포 | 명세 승인, 저장소 생성 승인 | auth-kit | **완료(2026-12-26)** |
 | AK-3 | doloop 서버 적용 | AK-1 완료 | doloop | **완료(2026-12-26)** |
 | AK-6 | desk를 전용 Supabase와 kit으로 전환 | AK-3 배포 뒤 이상 없음, 단계 명세 확정 | desk | **[명세](AK-6_구현명세.md) 확정(2026-12-26).** 6a·6b·6c 완료 → **6e 머지 완료** → [6d PR #55](https://github.com/choise-hun/dontcleanmydesk/pull/55) 머지 완료(2026-12-28). 서버 초기화·T22 완료, 실제 검증 잔여분은 WP-9로 이월 |
-| AK-2 | drawyourhtml 서버 적용 | AK-3 배포 뒤 이상 없음, 진행 중인 배포 작업 종료 | drawyourhtml | 대기 |
+| AK-2 | drawyourhtml 서버 적용 | AK-3 배포 뒤 이상 없음, 진행 중인 배포 작업 종료 | drawyourhtml | **완료(2026-12-28)** · [PR #75](https://github.com/choise-hun/drawyourhtml/pull/75) 머지, 운영 배포, V5·V7 통과 |
 | AK-7 | 관문: 앱별 토큰 구분 실제 시험 | 시험용 Supabase 프로젝트 생성 승인. 무료 자리 2개가 desk로 차므로 자리를 먼저 정한다 | auth-kit | 대기 |
 | AK-8 | drawyourhtml·libproject 묶기 | AK-2·AK-7 완료, 단계 명세 확정 | drawyourhtml, `choise-hun/libproject` | 대기(명세 없음) |
 | AK-4 | 웹 모듈과 drawyourhtml 웹 적용 | - | auth-kit, drawyourhtml | **보류** |
@@ -251,3 +251,23 @@ AK-8은 `choise-hun/libproject`를 새 폴더에 받아 진행한다. AK-8은 �
 - AK-6 전체 리뷰에서 S1·S2는 발견하지 못했다. S3 두 건은 승인 후 Compose 주석과 desk 인수인계의 main 정보를 고쳤다. 임시 사본의 변형 세 건은 모두 시험이 검출했고 원복 후 U-90~97이 통과했다.
 - T22 통과. 앱 타입 검사·린트와 시험 367개, 서버 H2 38개, 가짜 인증을 쓴 E2E 264개가 통과했다. 로그인·설정·계정 전환을 네 폭에서 직접 검토했다. iOS·Android 검사용 번들은 생성했고 기기에서 실행하지 않았다.
 - desk [PR #55](https://github.com/choise-hun/dontcleanmydesk/pull/55)의 첫 게시 커밋은 `3420039`다. 세부 증거와 기기 초기화 순서는 desk의 `개발산출물/결과/AK-6d_실제_Supabase_확인.md`에 있다. 사용자가 #55를 머지했다(`5c5928a`). CI·리뷰 판정 기록 4줄은 [후속 PR #56](https://github.com/choise-hun/dontcleanmydesk/pull/56)으로 올렸다. AK-2는 시작하지 않았다.
+
+### 2026-12-28 AK-2 완료
+
+- auth-kit [PR #10](https://github.com/choise-hun/auth-kit/pull/10) 머지 후 main 동기화(`7efffa9`), AK-3 V7 통과 기록, drawyourhtml 배포 종료 확인.
+- drawyourhtml main `9ff1f0f` 기준 구현 `aac7dcc`, 검증 기록 `fe5561c`. 서버 검증기 사본을 지우고 kit 0.1.0의 parseBearer와 verifyToken을 사용한다. 앱별 설정과 PAT는 유지했다.
+- V5 통과. Gradle build 92건 통과, 건너뜀 0. T1~T17은 import 외 변경 없음. 배포 ZIP의 kit 해시 일치. 프런트 빌드와 Node 141건 통과, Playwright는 320건 통과 후 입력 파일 누락 1건을 전체 사본으로 재실행해 통과했다.
+- 사용자 승인 후 drawyourhtml [PR #75](https://github.com/choise-hun/drawyourhtml/pull/75) 게시. `fe5561c`의 [CI](https://github.com/choise-hun/drawyourhtml/actions/runs/52244702385) 20개 모두 성공. pr-wait.sh 종료 0, [자동 코드 리뷰](https://github.com/choise-hun/drawyourhtml/pull/75#issuecomment-8142341381) 지적 및 미해결 스레드 없음.
+- 사용자 머지 확인 후 main을 `5587871`로 동기화했다. PR 최종 커밋과 파일 내용이 같고 [main CI](https://github.com/choise-hun/drawyourhtml/actions/runs/52247775710) 21개 모두 성공했다.
+- 사용자 승인 후 운영 API(07:35:53 UTC)와 초대 메일 워커(07:38:02 UTC)를 순서대로 배포했다. 두 실행 이미지의 태그가 머지 커밋 전체 SHA와 일치하고, 각각의 auth-kit-jvm-0.1.0.jar 해시가 Release SHA256SUMS와 같다. 웹은 기존 `9ff1f0f` 유지. DB·환경변수·Supabase·로그인 저장 키 변경 없음.
+- **V7 통과.** API 교체 직후와 메일 워커 배포 후 공개 주소로 두 번 자동 확인했다. 배포 전 /health 200은 판정에서 제외했다.
+
+| 확인 | 두 차례 모두 같은 결과 |
+| --- | --- |
+| `/health` | 200, status 값 ok |
+| `/api/v1/me` | 무토큰, 형식 오류, 임의의 미등록 kid와 가짜 서명을 넣은 JWT 모두 401 UNAUTHORIZED. 응답에 토큰 원문 없음 |
+| CORS 허용 출처 | 무토큰 GET 401, OPTIONS 200. 허용 출처 일치, 사전 요청에서 Authorization 허용 |
+| CORS 미허용 출처 | GET·OPTIONS 모두 403, 허용 출처 헤더 없음 |
+
+- 각 컨테이너 시작부터 07:38:59 UTC까지 API 약 3분, 워커 약 1분을 관찰했다. API 시작 1회, API·워커 재시작 0회. API 로그의 401 8건과 403 4건은 두 차례 점검 건수와 일치했다. 양쪽 로그에 ERROR·예외가 없었다. 메일 워커는 단일 프로세스 실행을 확인했다.
+- **미검증** 실제 사용자의 정상 로그인, 실제 초대 메일 발송, 장기 안정성. 미등록 kid로 거절된 운영 시험은 등록된 키의 서명 검증까지 확인하지 않는다. 해당 위조 서명 시험은 V5의 T4에서 통과했다. AK-7은 시작하지 않았다.
