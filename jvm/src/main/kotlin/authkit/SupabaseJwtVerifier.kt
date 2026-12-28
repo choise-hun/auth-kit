@@ -24,16 +24,21 @@ data class AuthenticatedUser(
 /**
  * [allowedClientIds]는 여러 앱이 Supabase 프로젝트 하나를 함께 쓸 때만 정한다.
  * 정하면 `client_id`가 목록에 있는 토큰만 받는다. `client_id`가 없는 일반 로그인 토큰도 거절한다.
- * null이면 `client_id`를 검사하지 않는다(앱 전용 Supabase 프로젝트).
+ * [directLoginOnly]가 true이면 `client_id`가 없는 토큰만 받는다. 두 옵션은 함께 쓸 수 없다.
+ * 두 옵션 모두 기본값이면 `client_id`를 검사하지 않는다.
  */
 data class SupabaseAuthConfig(
     val issuer: String,
     val audience: String = "authenticated",
     val jwksProvider: JwksProvider,
     val clock: Clock = Clock.systemUTC(),
-    val allowedClientIds: Set<String>? = null
+    val allowedClientIds: Set<String>? = null,
+    val directLoginOnly: Boolean = false
 ) {
     init {
+        require(!directLoginOnly || allowedClientIds == null) {
+            "directLoginOnly와 allowedClientIds는 함께 설정할 수 없습니다."
+        }
         require(allowedClientIds == null || (allowedClientIds.isNotEmpty() && allowedClientIds.none { it.isBlank() })) {
             "allowedClientIds는 비어 있거나 빈 값을 담을 수 없습니다."
         }
@@ -124,7 +129,10 @@ class SupabaseJwtVerifier(private val config: SupabaseAuthConfig) {
             throw InvalidTokenException("유효하지 않은 토큰 대상(aud)입니다.")
         }
 
-        // 2-1. client_id 검증(J8) — 같은 프로젝트의 다른 앱이 받은 토큰을 거절한다
+        // 2-1. client_id 검증(J8, J10) — JSON null도 클레임이 있는 경우다
+        if (config.directLoginOnly && "client_id" in payloadObj) {
+            throw InvalidTokenException("이 앱에서 발급받은 토큰이 아닙니다.")
+        }
         if (config.allowedClientIds != null) {
             val clientId = (payloadObj["client_id"] as? JsonPrimitive)?.takeIf { it.isString }?.content
             if (clientId == null || clientId !in config.allowedClientIds) {

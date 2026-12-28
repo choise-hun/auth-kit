@@ -2,6 +2,8 @@ package authkit
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
+import java.time.Clock
+import java.time.ZoneOffset
 import java.util.Base64
 import java.util.UUID
 import javax.crypto.Mac
@@ -160,6 +162,7 @@ class SupabaseJwtVerifierTest {
         assertEquals(t.ISSUER, config.issuer)
         assertEquals("authenticated", config.audience)
         assertNull(config.allowedClientIds)
+        assertFalse(config.directLoginOnly)
     }
 
     @Test
@@ -177,6 +180,42 @@ class SupabaseJwtVerifierTest {
         // 서명 검사가 먼저다. client_id만 맞춘 위조 토큰은 통과하지 못한다
         val forged = t.sign(t.header(), t.payload(sub, "client_id" to "\"app-a\""), t.otherEc.private)
         assertEquals("토큰 서명 검증에 실패했습니다.", assertFailsWith<InvalidTokenException> { check(forged) }.message)
+    }
+
+    private val clientIdValues = listOf("\"app-a\"", "\"\"", "\" \"", "null", "1", "[\"app-a\"]", "[]", "{}", "false")
+
+    @Test
+    fun `T1 기본 설정은 client_id와 무관하게 같은 사용자를 반환한다`() {
+        val expected = verify(token())
+        for (value in clientIdValues) {
+            assertEquals(expected, verify(token("client_id" to value)), value)
+        }
+    }
+
+    @Test
+    fun `T1 직접 로그인 전용이면 client_id가 없는 토큰만 받는다`() {
+        val config = SupabaseAuthConfig(
+            t.ISSUER,
+            jwksProvider = StaticJwksProvider.fromJwksJson(t.jwks),
+            clock = Clock.fixed(t.NOW, ZoneOffset.UTC),
+            directLoginOnly = true
+        )
+        val verifier = SupabaseJwtVerifier(config)
+        val direct = token()
+        assertEquals(verify(direct), runBlocking { verifier.verifyToken(direct) })
+        for (value in clientIdValues) {
+            val jwt = token("client_id" to value)
+            val e = assertFailsWith<InvalidTokenException>(value) { runBlocking { verifier.verifyToken(jwt) } }
+            assertEquals("이 앱에서 발급받은 토큰이 아닙니다.", e.message, value)
+        }
+    }
+
+    @Test
+    fun `T1 직접 로그인 전용과 허용 목록은 함께 설정할 수 없다`() {
+        val config = assertNotNull(SupabaseAuthConfig.fromEnvOrNull(mapOf("SUPABASE_URL" to "https://testproj.supabase.co")))
+        assertFailsWith<IllegalArgumentException> {
+            config.copy(directLoginOnly = true, allowedClientIds = setOf("app-a"))
+        }
     }
 
     @Test
