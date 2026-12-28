@@ -1,7 +1,7 @@
 # AK-8 구현명세 — drawyourhtml·libproject 로그인 통합
 
 - 작성 2026-12-28. 기준 코드: drawyourhtml `main` `5587871`, libproject(`choise-hun/libproject`) `main` `2182dfb`, kit `0.1.0`.
-- 상태: **작성 완료, 사용자 확정 대기.** 구현은 시작하지 않았다.
+- 상태: **사용자 확정(2026-12-28), Q12 가안.** 구현은 시작하지 않았다.
 - 상위 문서: [AK_구현명세.md](AK_구현명세.md) §1·§4·§8·§9·§11, [AK-7_구현명세.md](AK-7_구현명세.md) §3, [진행_AK.md](진행_AK.md)
 
 ## 1. 목표와 범위
@@ -26,7 +26,7 @@ libproject가 drawyourhtml의 Supabase 프로젝트로 로그인한다. 계정�
 | Q9 | 통합 범위 | 처음에는 전용 프로젝트, 통합한다면 로그인·DB·사진 모두 | **로그인만 통합(2026-12-28).** DB는 앱마다 따로 둔다 |
 | Q10 | libproject 진행 범위 | 로컬 확인까지 | **개인 서버 배포까지(2026-12-28)** |
 | Q11 | libproject의 옛 DB와 Cloud Run | - | **내려도 된다(2026-12-28).** 실행은 8g에서 직전에 확인받는다 |
-| Q12 | 토큰을 나누는 방법(§3) | 가. libproject만 OAuth로 바꾼다 | 확정 대기 |
+| Q12 | 토큰을 나누는 방법(§3) | 가. libproject만 OAuth로 바꾼다 | **가안 확정(2026-12-28)** |
 
 ## 2. 확인한 사실
 
@@ -51,7 +51,7 @@ Auth 서버의 동작은 소스 [`v2.200.0`](https://github.com/supabase/auth/tr
 
 ## 3. 토큰을 나누는 방법(Q12)
 
-| | 가. libproject만 OAuth (추천) | 나. 두 앱 모두 OAuth |
+| | 가. libproject만 OAuth (확정) | 나. 두 앱 모두 OAuth |
 | --- | --- | --- |
 | drawyourhtml 서버 | `client_id`가 있는 토큰을 거절 | 자기 `client_id`만 허용(J8) |
 | drawyourhtml 로그인 | 그대로 | 세션 관리를 새로 만들고 사용자가 다시 로그인 |

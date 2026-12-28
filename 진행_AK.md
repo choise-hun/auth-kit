@@ -14,7 +14,7 @@
 | AK-6 | desk를 전용 Supabase와 kit으로 전환 | AK-3 배포 뒤 이상 없음, 단계 명세 확정 | desk | **[명세](AK-6_구현명세.md) 확정(2026-12-26).** 6a·6b·6c 완료 → **6e 머지 완료** → [6d PR #55](https://github.com/choise-hun/dontcleanmydesk/pull/55) 머지 완료(2026-12-28). 서버 초기화·T22 완료, 실제 검증 잔여분은 WP-9로 이월 |
 | AK-2 | drawyourhtml 서버 적용 | AK-3 배포 뒤 이상 없음, 진행 중인 배포 작업 종료 | drawyourhtml | **완료(2026-12-28)** · [PR #75](https://github.com/choise-hun/drawyourhtml/pull/75) 머지, 운영 배포, V5·V7 통과 |
 | AK-7 | 관문: 앱별 토큰 구분 실제 시험 | 명세 확정, 시험 프로젝트 생성 승인 | auth-kit | **완료(2026-12-28). V15 통과** · [명세](AK-7_구현명세.md) |
-| AK-8 | drawyourhtml·libproject 묶기 | AK-2·AK-7 완료, 단계 명세 확정 | drawyourhtml, `choise-hun/libproject` | **[명세](AK-8_구현명세.md) 작성(2026-12-28), 확정 대기.** 8a~8g 미착수 |
+| AK-8 | drawyourhtml·libproject 묶기 | AK-2·AK-7 완료, 단계 명세 확정 | drawyourhtml, `choise-hun/libproject` | **[명세](AK-8_구현명세.md) 확정(2026-12-28), Q12 가안.** 8a~8g 미착수 |
 | AK-4 | 웹 모듈과 drawyourhtml 웹 적용 | - | auth-kit, drawyourhtml | **보류** |
 | AK-5 | doloop 웹 적용 여부 결정 | AK-4 | doloop | **보류** |
 
@@ -35,7 +35,7 @@
 | Q9 | drawyourhtml·libproject 통합 범위 | 전용, 통합한다면 로그인·DB·사진 모두 | **로그인만 통합(2026-12-28)** |
 | Q10 | AK-8에서 libproject를 어디까지 진행할지 | 로컬 확인까지 | **개인 서버 배포까지(2026-12-28)** |
 | Q11 | libproject의 옛 DB와 Cloud Run | - | **내려도 된다(2026-12-28).** AK-8g에서 직전에 확인받는다 |
-| Q12 | 두 앱의 토큰을 나누는 방법 | libproject만 OAuth로 바꾸고 drawyourhtml은 `client_id`가 있는 토큰을 거절 | 확정 대기(AK-8 명세 §3) |
+| Q12 | 두 앱의 토큰을 나누는 방법 | libproject만 OAuth로 바꾸고 drawyourhtml은 `client_id`가 있는 토큰을 거절 | 가안 확정(2026-12-28, AK-8 명세 §3) |
 
 ## 새 세션 시작문
 

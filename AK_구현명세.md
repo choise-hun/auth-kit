@@ -14,7 +14,7 @@
 | --- | --- | --- |
 | doloop | 전용(지금 그대로) | 발급자(`iss`)와 서명 키가 다르다 |
 | desk(dontcleanmydesk) | 전용(새로 만든다) | 발급자와 서명 키가 다르다 |
-| drawyourhtml, libproject | 로그인만 하나를 함께 쓴다 | 토큰의 `client_id`를 검사한다. 방법은 [AK-8 명세](AK-8_구현명세.md) §3(확정 대기) |
+| drawyourhtml, libproject | 로그인만 하나를 함께 쓴다 | 토큰의 `client_id`를 검사한다. 방법은 [AK-8 명세](AK-8_구현명세.md) §3 가안(직접 로그인은 drawyourhtml만, libproject는 OAuth) |
 
 - desk에 로그인했다고 doloop에 로그인되거나, 한쪽 토큰이 다른 쪽에서 통하면 안 된다.
 - DB는 앱마다 따로 둔다. 이 표에 없는 앱은 전용 프로젝트를 기본으로 한다.
