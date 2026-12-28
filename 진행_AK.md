@@ -11,7 +11,7 @@
 | --- | --- | --- | --- | --- |
 | AK-1 | 저장소와 서버 모듈, 0.1.0 배포 | 명세 승인, 저장소 생성 승인 | auth-kit | **완료(2026-12-26)** |
 | AK-3 | doloop 서버 적용 | AK-1 완료 | doloop | **완료(2026-12-26)** |
-| AK-6 | desk를 전용 Supabase와 kit으로 전환 | AK-3 배포 뒤 이상 없음, 단계 명세 확정 | desk | **[명세](AK-6_구현명세.md) 확정(2026-12-26).** 6a·6b·6c 완료 → **6e 머지 완료** → [6d PR #55](https://github.com/choise-hun/dontcleanmydesk/pull/55) 머지 대기. 서버 초기화·T22 완료, 실제 검증 잔여분은 WP-9로 이월 |
+| AK-6 | desk를 전용 Supabase와 kit으로 전환 | AK-3 배포 뒤 이상 없음, 단계 명세 확정 | desk | **[명세](AK-6_구현명세.md) 확정(2026-12-26).** 6a·6b·6c 완료 → **6e 머지 완료** → [6d PR #55](https://github.com/choise-hun/dontcleanmydesk/pull/55) 머지 완료(2026-12-28). 서버 초기화·T22 완료, 실제 검증 잔여분은 WP-9로 이월 |
 | AK-2 | drawyourhtml 서버 적용 | AK-3 배포 뒤 이상 없음, 진행 중인 배포 작업 종료 | drawyourhtml | 대기 |
 | AK-7 | 관문: 앱별 토큰 구분 실제 시험 | 시험용 Supabase 프로젝트 생성 승인. 무료 자리 2개가 desk로 차므로 자리를 먼저 정한다 | auth-kit | 대기 |
 | AK-8 | drawyourhtml·libproject 묶기 | AK-2·AK-7 완료, 단계 명세 확정 | drawyourhtml, `choise-hun/libproject` | 대기(명세 없음) |
@@ -250,4 +250,4 @@ AK-8은 `choise-hun/libproject`를 새 폴더에 받아 진행한다. AK-8은 �
 - Q6 서버 초기화는 사용자 직전 승인 후 완료했다. 멈춘 `desk-server-1`과 옛 `desk_room-data`만 삭제했다. `desk-ak6_room-data`와 서버 정상 응답을 확인했다. 웹·앱 데이터는 사용자 담당으로 완료 여부를 확인하지 않았다.
 - AK-6 전체 리뷰에서 S1·S2는 발견하지 못했다. S3 두 건은 승인 후 Compose 주석과 desk 인수인계의 main 정보를 고쳤다. 임시 사본의 변형 세 건은 모두 시험이 검출했고 원복 후 U-90~97이 통과했다.
 - T22 통과. 앱 타입 검사·린트와 시험 367개, 서버 H2 38개, 가짜 인증을 쓴 E2E 264개가 통과했다. 로그인·설정·계정 전환을 네 폭에서 직접 검토했다. iOS·Android 검사용 번들은 생성했고 기기에서 실행하지 않았다.
-- desk [PR #55](https://github.com/choise-hun/dontcleanmydesk/pull/55)의 첫 게시 커밋은 `3420039`다. 세부 증거와 기기 초기화 순서는 desk의 `개발산출물/결과/AK-6d_실제_Supabase_확인.md`에 있다. 두 저장소 PR 머지는 사용자 담당이다. AK-2는 시작하지 않았다.
+- desk [PR #55](https://github.com/choise-hun/dontcleanmydesk/pull/55)의 첫 게시 커밋은 `3420039`다. 세부 증거와 기기 초기화 순서는 desk의 `개발산출물/결과/AK-6d_실제_Supabase_확인.md`에 있다. 사용자가 #55를 머지했다(`5c5928a`). CI·리뷰 판정 기록 4줄은 [후속 PR #56](https://github.com/choise-hun/dontcleanmydesk/pull/56)으로 올렸다. AK-2는 시작하지 않았다.
