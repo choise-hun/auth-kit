@@ -14,7 +14,7 @@
 | AK-6 | desk를 전용 Supabase와 kit으로 전환 | AK-3 배포 뒤 이상 없음, 단계 명세 확정 | desk | **[명세](AK-6_구현명세.md) 확정(2026-12-26).** 6a·6b·6c 완료 → **6e 머지 완료** → [6d PR #55](https://github.com/choise-hun/dontcleanmydesk/pull/55) 머지 완료(2026-12-28). 서버 초기화·T22 완료, 실제 검증 잔여분은 WP-9로 이월 |
 | AK-2 | drawyourhtml 서버 적용 | AK-3 배포 뒤 이상 없음, 진행 중인 배포 작업 종료 | drawyourhtml | **완료(2026-12-28)** · [PR #75](https://github.com/choise-hun/drawyourhtml/pull/75) 머지, 운영 배포, V5·V7 통과 |
 | AK-7 | 관문: 앱별 토큰 구분 실제 시험 | 명세 확정, 시험 프로젝트 생성 승인 | auth-kit | **완료(2026-12-28). V15 통과** · [명세](AK-7_구현명세.md) |
-| AK-8 | drawyourhtml·libproject 묶기 | AK-2·AK-7 완료, 단계 명세 확정 | drawyourhtml, `choise-hun/libproject` | 대기(명세 없음). 선행 조건 충족. 공유와 전용을 먼저 비교한다 |
+| AK-8 | drawyourhtml·libproject 묶기 | AK-2·AK-7 완료, 단계 명세 확정 | drawyourhtml, `choise-hun/libproject` | **[명세](AK-8_구현명세.md) 확정(2026-12-28), Q12 가안.** 8a~8g 미착수 |
 | AK-4 | 웹 모듈과 drawyourhtml 웹 적용 | - | auth-kit, drawyourhtml | **보류** |
 | AK-5 | doloop 웹 적용 여부 결정 | AK-4 | doloop | **보류** |
 
@@ -32,6 +32,10 @@
 | Q6 | desk의 기존 시험 계정과 데이터 | 서버만 버리고 기기 노트는 유지 | **서버와 기기 모두 초기화(2026-12-26).** 실행은 AK-6d에서 직전에 확인받는다 |
 | Q7 | desk 전용 Supabase 프로젝트 | 무료로 생성 | **무료로 생성(2026-12-26).** AK-6b를 시작할 때 직전에 확인받는다 |
 | Q8 | desk에서 다른 계정으로 로그인하면 | 묻고 나서 기기의 노트를 비우고 바꾸기 | **추천대로(2026-12-28).** AK-6e로 AK-6d보다 먼저 한다 |
+| Q9 | drawyourhtml·libproject 통합 범위 | 전용, 통합한다면 로그인·DB·사진 모두 | **로그인만 통합(2026-12-28)** |
+| Q10 | AK-8에서 libproject를 어디까지 진행할지 | 로컬 확인까지 | **개인 서버 배포까지(2026-12-28)** |
+| Q11 | libproject의 옛 DB와 Cloud Run | - | **내려도 된다(2026-12-28).** AK-8g에서 직전에 확인받는다 |
+| Q12 | 두 앱의 토큰을 나누는 방법 | libproject만 OAuth로 바꾸고 drawyourhtml은 `client_id`가 있는 토큰을 거절 | 가안 확정(2026-12-28, AK-8 명세 §3) |
 
 ## 새 세션 시작문
 
@@ -100,7 +104,19 @@ auth-kit 저장소의 진행_AK.md 와 AK_구현명세.md 를 먼저 읽어.
 끝나면 진행_AK.md를 갱신하고 다음 단계 시작문을 알려줘.
 ```
 
-AK-8은 `choise-hun/libproject`를 새 폴더에 받아 진행한다. AK-8은 단계 명세를 쓸 때 시작문을 만든다.
+### AK-8a (kit 0.2.0)
+
+```text
+AUTH-kit AK-8a(kit 0.2.0, 직접 로그인만 받는 옵션)를 구현해줘. 이번 범위는 AK-8a만이야.
+먼저 읽어: ~/code/auth-kit-repo의 진행_AK.md(AK-1b, AK-7, AK-8 기록), AK-8_구현명세.md §2~§4·§9·§10(T1), AK_구현명세.md §4·§6, README.md.
+선행 조건: AK-8 명세 PR이 머지되고 Q12가 "가"로 확정됨. 아니면 멈추고 알려줘. 확인되면 main을 동기화하고 step/AK-8a 브랜치로 시작해줘. gh 계정은 choise-hun.
+시작하기 전에 확인: auth-kit의 열린 PR, 게시된 최신 Release가 0.1.0인지, 명세와 실제 코드가 같은지. 다르면 먼저 보고해줘.
+목표: SupabaseAuthConfig에 directLoginOnly를 더하고(J10) 버전을 0.2.0으로 올리기. 바꿀 파일은 명세 §9의 8a 행이야. AK_구현명세.md §4에 J10을 적고 §1의 "확정 대기"를 지우기.
+검증: T1과 기존 시험 전체. 기본값에서 결과가 바뀌지 않는지 확인. 게시한 뒤 인증 없이 받아 SHA256SUMS와 대조하기. 못 본 것은 미검증으로 적기.
+지킬 것: drawyourhtml과 libproject 코드, Supabase 설정, 운영 배포는 건드리지 않기. Kotlin과 의존성 버전은 올리지 않기. libproject의 scripts/deploy-web.sh는 실행하지 않기. 시험 프로젝트 authkit-ak7은 지우지 않기(8e, 8f에서 씀).
+Git: 구현부터 PR과 CI·리뷰 확인까지 해줘. push와 0.2.0 게시는 각각 직전에 확인받기. PR 머지는 내가 할게.
+끝나면 진행_AK.md를 갱신하고 AK-8b 시작문을 알려줘. AK-8b는 시작하지 않기.
+```
 
 ## 실행 기록
 
@@ -297,3 +313,14 @@ AK-8은 `choise-hun/libproject`를 새 폴더에 받아 진행한다. AK-8은 �
 - **AK-8에서 정할 것:** 통과는 "공유할 수 있다"는 뜻이다. 공유하려면 두 앱의 로그인을 OAuth 흐름으로 바꾸고 로그인·동의 화면을 둘 곳을 정해야 한다. 지금의 직접 로그인 토큰에는 `client_id`가 없어 J8이 거절한다. 전용 프로젝트를 쓰면 이 변경이 필요 없다. 두 안을 비교해 먼저 정한다.
 - **미검증:** Google 로그인 뒤의 승인, 장기간·동시 갱신, 실제 앱의 로그인 화면, Supabase Data API에서의 앱 구분. OAuth 서버는 베타라 공유하기로 하면 배포 전에 다시 실행한다.
 - **남은 일:** 시험 프로젝트 `authkit-ak7` 삭제(승인 필요). AK-8은 시작하지 않았다.
+
+### 2026-12-28 AK-8 명세 작성
+
+- [AK-8_구현명세.md](AK-8_구현명세.md)를 썼다. 두 앱의 코드, 운영 Supabase, DB, 환경변수는 바꾸지 않았다. 운영 프로젝트는 집계만 조회했다.
+- **선행 조건:** PR #12 머지 확인. 두 앱의 열린 PR 없음. OAuth 서버는 여전히 베타이고 추가 요금이 없다.
+- **비교에서 바뀐 점:** 처음에는 함께 쓰면 두 앱의 로그인을 모두 바꿔야 한다고 봤다. libproject만 OAuth로 바꾸고 drawyourhtml은 `client_id`가 있는 토큰을 거절하면, drawyourhtml의 로그인과 기존 세션을 그대로 둘 수 있다. kit `0.2.0`이 필요하다.
+- **소스 확인:** OAuth 토큰은 Supabase의 `/logout`에서 거절된다(Auth `v2.200.0`). libproject는 로그아웃 기록을 자기 DB에 둔다. 실제 프로젝트에서 실행한 결과는 아니다.
+- **주의:** libproject 저장소의 배포 설정은 아직 옛 배포를 가리킨다. AK-8d에서 끊기 전에는 `scripts/deploy-web.sh`를 실행하지 않는다.
+- **작업 폴더:** libproject는 `~/code/libproject-personal`에 받았다. `~/code/libproject`는 팀 저장소이므로 건드리지 않는다.
+- **무료 자리:** 로그인만 통합하므로 새 프로젝트가 필요 없다. `authkit-ak7`은 8e와 8f의 시험에 쓰고 8g에서 승인받아 지운다. AK-7 기록의 "남은 일"을 이것으로 대신한다.
+- **미실행:** 8a~8g 전부. 명세의 규칙을 실제 앱에서 시험하지 않았다.

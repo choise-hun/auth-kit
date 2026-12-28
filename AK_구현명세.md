@@ -14,14 +14,14 @@
 | --- | --- | --- |
 | doloop | 전용(지금 그대로) | 발급자(`iss`)와 서명 키가 다르다 |
 | desk(dontcleanmydesk) | 전용(새로 만든다) | 발급자와 서명 키가 다르다 |
-| drawyourhtml, libproject | 하나를 함께 쓴다 | 토큰의 `client_id`를 검사한다(J8) |
+| drawyourhtml, libproject | 로그인만 하나를 함께 쓴다 | 토큰의 `client_id`를 검사한다. 방법은 [AK-8 명세](AK-8_구현명세.md) §3 가안(직접 로그인은 drawyourhtml만, libproject는 OAuth) |
 
 - desk에 로그인했다고 doloop에 로그인되거나, 한쪽 토큰이 다른 쪽에서 통하면 안 된다.
 - DB는 앱마다 따로 둔다. 이 표에 없는 앱은 전용 프로젝트를 기본으로 한다.
 - kit은 앱에 넣어 빌드하는 코드다. 따로 띄우는 서버가 아니므로 앱을 어디에 배포하든 같다.
-- libproject는 [`choise-hun/libproject`](https://github.com/choise-hun/libproject)를 말한다. 원래의 팀 저장소와 그 배포, Supabase 프로젝트는 바꾸지 않는다.
-- libproject 서버는 Python이라 이 kit을 쓰지 않는다. 자기 검증 코드에 J8과 같은 규칙을 넣는다.
-- libproject 서버는 로그아웃한 세션을 거르려고 앱 DB에서 Supabase의 `auth.sessions`를 직접 읽는다. DB를 Supabase와 나누면 이 방식을 쓸 수 없으므로 AK-8 명세에서 대신할 방법을 정한다.
+- libproject는 [`choise-hun/libproject`](https://github.com/choise-hun/libproject)를 말한다. 원래의 팀 저장소는 바꾸지 않는다. 옛 배포와 옛 Supabase 프로젝트는 내려도 된다(사용자, 2026-12-28). 실행은 AK-8의 마지막 단계에서 직전에 확인받는다.
+- libproject 서버는 Python이라 이 kit을 쓰지 않는다. 자기 검증 코드에 J8과 같은 규칙을 넣는다(AK-8 명세 §4).
+- libproject 서버는 로그아웃한 세션을 거르려고 앱 DB에서 Supabase의 `auth.sessions`를 직접 읽는다. DB를 나누면 쓸 수 없으므로 자기 DB의 로그아웃 기록으로 대신한다(AK-8 명세 §5).
 
 **성공 기준**
 
@@ -199,7 +199,7 @@ kit을 적용하는 단계(AK-2, AK-3)의 변경이다. 웹 두 줄은 보류한
 | AK-6 | desk를 전용 Supabase와 kit으로 전환 | [AK-6 명세](AK-6_구현명세.md) §8·§9. V14 포함 |
 | AK-2 | drawyourhtml 서버 적용 | V5, V7 |
 | AK-7 | **관문:** 프로젝트 하나로 앱별 토큰을 구분할 수 있는지 실제로 시험 | V15 |
-| AK-8 | drawyourhtml·libproject 묶기 | 단계 명세에서 정한다. V14 포함 |
+| AK-8 | drawyourhtml·libproject 로그인 통합, libproject 개인 서버 배포 | [AK-8 명세](AK-8_구현명세.md) §9·§10. V14를 양쪽 방향으로 확인 |
 | AK-4 | 보류: 웹 모듈과 drawyourhtml 웹 적용 | V8~V11 |
 | AK-5 | 보류: doloop 웹을 옮길지 결정, 옮기면 적용 | V12 |
 
@@ -243,7 +243,7 @@ AK-5는 AK-4 운영 뒤에 판단한다. doloop `lib/auth.ts`에서 실제로 �
 
 | 위험 | 대응 |
 | --- | --- |
-| 프로젝트를 함께 쓰는 앱이 `allowedClientIds`를 빠뜨리면 다른 앱의 토큰이 통한다 | 출시 앱은 전용 프로젝트를 쓴다. 함께 쓰는 앱은 V14 없이 배포하지 않는다 |
+| 프로젝트를 함께 쓰는 앱이 `allowedClientIds`를 빠뜨리면 다른 앱의 토큰이 통한다 | 출시 앱은 전용 프로젝트를 쓴다. 함께 쓰는 앱은 V14 없이 배포하지 않는다. 한 프로젝트에서 직접 로그인을 쓰는 앱은 하나만 둔다(AK-8 명세 §3) |
 | kit 결함이 두 앱에 함께 퍼짐 | 자동 갱신 없음, 앱을 하나씩 적용 |
 | 배포할 때 GitHub Release에 접근하지 못하면 빌드 실패 | 이미 실행 중인 앱에는 영향 없음. 소스 저장소도 같은 GitHub이라 새로운 종류의 의존은 아니다 |
 | doloop에서 다른 작업(DCR)이 진행 중이라 충돌 | AK-3은 `auth/`와 import만 바꾼다. 시작할 때 열린 PR을 먼저 확인 |
