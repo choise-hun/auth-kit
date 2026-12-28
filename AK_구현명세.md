@@ -77,7 +77,7 @@
 
 - 패키지 `authkit`. Kotlin 2.2.21, JVM 21로 빌드해 두 앱이 모두 읽게 한다.
 - 의존성은 `kotlinx-serialization-json`, `kotlinx-coroutines-core`뿐이다. **Ktor에 의존하지 않는다.** 두 앱은 이미 둘 다 갖고 있다.
-- 옮기는 형: `AuthenticatedUser`(만료 시각 포함), `JwkKey`, `JwksProvider`, `HttpJwksProvider`, `StaticJwksProvider`, `JwksParser`, `SupabaseAuthConfig`, `SupabaseJwtVerifier`. 이름과 인자는 그대로 둔다. `SupabaseAuthConfig`에는 마지막 인자 `allowedClientIds: Set<String>? = null`을 더한다.
+- 옮기는 형: `AuthenticatedUser`(만료 시각 포함), `JwkKey`, `JwksProvider`, `HttpJwksProvider`, `StaticJwksProvider`, `JwksParser`, `SupabaseAuthConfig`, `SupabaseJwtVerifier`. 이름과 인자는 그대로 둔다. `SupabaseAuthConfig`에는 끝에 `allowedClientIds: Set<String>? = null`, `directLoginOnly: Boolean = false` 순으로 인자를 더한다.
 - 새 형:
 
 ```kotlin
@@ -99,8 +99,9 @@ fun parseBearer(authHeader: String?): String
 | J5 | 익명 토큰은 기본으로 거절한다. 허용 옵션은 만들지 않는다 |
 | J6 | 키 캐시 10분, 실패 뒤 재조회 간격 10초, 요청 제한 5초를 유지한다. 조회에 실패하면 기존 키를 계속 쓰는 현재 동작도 유지한다. 요청 제한 5초는 응답 본문까지 포함한 조회 전체에 적용한다 |
 | J7 | 서명 키, 토큰, 이메일을 로그에 쓰지 않는다 |
-| J8 | `allowedClientIds`를 정하면 `client_id`가 목록에 있는 토큰만 받는다. `client_id`가 없는 일반 로그인 토큰도 거절한다. 정하지 않으면 검사하지 않는다. 빈 목록이나 빈 값은 설정할 때 `IllegalArgumentException`이다. 환경변수는 만들지 않고 앱이 코드로 넘긴다 |
+| J8 | `allowedClientIds`를 정하면 `client_id`가 목록에 있는 토큰만 받는다. `client_id`가 없는 일반 로그인 토큰도 거절한다. 두 옵션이 기본값이면 검사하지 않는다. 빈 목록이나 빈 값은 설정할 때 `IllegalArgumentException`이다. 환경변수는 만들지 않고 앱이 코드로 넘긴다 |
 | J9 | 가진 키로 답할 수 없는 요청은 진행 중인 키 조회가 끝날 때까지 기다린다. 기다린 요청이 조회를 반복하지는 않는다. 첫 조회를 하던 요청이 취소되면 다음 요청이 이어서 조회한다 |
+| J10 | `directLoginOnly`가 참이면 `client_id` 클레임이 있는 토큰을 값과 형식에 관계없이 거절한다. `allowedClientIds`와 함께 켜면 설정 시 `IllegalArgumentException`이다. 기본값 false에서는 기존 결과를 유지한다 |
 
 **의도한 동작 변경**
 

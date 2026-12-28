@@ -14,7 +14,7 @@
 | AK-6 | desk를 전용 Supabase와 kit으로 전환 | AK-3 배포 뒤 이상 없음, 단계 명세 확정 | desk | **[명세](AK-6_구현명세.md) 확정(2026-12-26).** 6a·6b·6c 완료 → **6e 머지 완료** → [6d PR #55](https://github.com/choise-hun/dontcleanmydesk/pull/55) 머지 완료(2026-12-28). 서버 초기화·T22 완료, 실제 검증 잔여분은 WP-9로 이월 |
 | AK-2 | drawyourhtml 서버 적용 | AK-3 배포 뒤 이상 없음, 진행 중인 배포 작업 종료 | drawyourhtml | **완료(2026-12-28)** · [PR #75](https://github.com/choise-hun/drawyourhtml/pull/75) 머지, 운영 배포, V5·V7 통과 |
 | AK-7 | 관문: 앱별 토큰 구분 실제 시험 | 명세 확정, 시험 프로젝트 생성 승인 | auth-kit | **완료(2026-12-28). V15 통과** · [명세](AK-7_구현명세.md) |
-| AK-8 | drawyourhtml·libproject 묶기 | AK-2·AK-7 완료, 단계 명세 확정 | drawyourhtml, `choise-hun/libproject` | **[명세](AK-8_구현명세.md) 확정(2026-12-28), Q12 가안.** 8a~8g 미착수 |
+| AK-8 | drawyourhtml·libproject 묶기 | AK-2·AK-7 완료, 단계 명세 확정 | drawyourhtml, `choise-hun/libproject` | **[명세](AK-8_구현명세.md) 확정(2026-12-28), Q12 가안.** 8a 로컬 검증 통과, 게시 대기. 8b~8g 미착수 |
 | AK-4 | 웹 모듈과 drawyourhtml 웹 적용 | - | auth-kit, drawyourhtml | **보류** |
 | AK-5 | doloop 웹 적용 여부 결정 | AK-4 | doloop | **보류** |
 
@@ -116,6 +116,17 @@ AUTH-kit AK-8a(kit 0.2.0, 직접 로그인만 받는 옵션)를 구현해줘. �
 지킬 것: drawyourhtml과 libproject 코드, Supabase 설정, 운영 배포는 건드리지 않기. Kotlin과 의존성 버전은 올리지 않기. libproject의 scripts/deploy-web.sh는 실행하지 않기. 시험 프로젝트 authkit-ak7은 지우지 않기(8e, 8f에서 씀).
 Git: 구현부터 PR과 CI·리뷰 확인까지 해줘. push와 0.2.0 게시는 각각 직전에 확인받기. PR 머지는 내가 할게.
 끝나면 진행_AK.md를 갱신하고 AK-8b 시작문을 알려줘. AK-8b는 시작하지 않기.
+```
+
+### AK-8b (drawyourhtml 서버, 8a 게시 검증 후)
+
+```text
+AUTH-kit AK-8b만 진행해줘. ~/code/auth-kit-repo의 진행_AK.md AK-2·AK-7·AK-8a 기록, AK-8_구현명세.md §2~§4·§9·§10(T2·T3)·§12, AK_구현명세.md §4·§6·§9(V7)를 먼저 읽어.
+선행 조건은 AK-8a PR 머지, v0.2.0 게시와 인증 없는 다운로드·SHA256SUMS 대조 통과, Q12 가안 확정이야. 하나라도 확인되지 않으면 멈추고 알려줘.
+gh 계정 choise-hun과 drawyourhtml의 열린 PR·작업 트리·명세 대비 실제 코드를 확인하고, 차이가 있으면 먼저 보고해줘. main을 동기화하고 step/AK-8b에서 §9의 8b 파일만 바꿔줘.
+kit 0.2.0과 검증 해시를 적용하고 Application.module의 공용 검증기에 directLoginOnly = true를 설정해줘. T2와 기존 시험 전체, 서버 빌드, PR과 CI·리뷰 확인까지 진행해줘.
+push와 운영 배포는 각각 직전에 확인받고 PR 머지는 내가 할게. 배포 뒤 T3와 V7을 확인하고 관찰하지 못한 것은 미검증으로 기록해줘.
+Supabase 설정·OAuth 서버, libproject, authkit-ak7은 건드리지 말고 scripts/deploy-web.sh는 실행하지 마. AK-8c는 시작하지 마.
 ```
 
 ## 실행 기록
@@ -324,3 +335,12 @@ Git: 구현부터 PR과 CI·리뷰 확인까지 해줘. push와 0.2.0 게시는 
 - **작업 폴더:** libproject는 `~/code/libproject-personal`에 받았다. `~/code/libproject`는 팀 저장소이므로 건드리지 않는다.
 - **무료 자리:** 로그인만 통합하므로 새 프로젝트가 필요 없다. `authkit-ak7`은 8e와 8f의 시험에 쓰고 8g에서 승인받아 지운다. AK-7 기록의 "남은 일"을 이것으로 대신한다.
 - **미실행:** 8a~8g 전부. 명세의 규칙을 실제 앱에서 시험하지 않았다.
+
+### 2026-12-28 AK-8a 로컬 구현·검증
+
+- 명세 PR #13은 CI 통과, 자동 리뷰 지적 없이 머지했다(`e4e60c4`). Q12 가안 확정. 머지 후 main CI도 통과했다.
+- J10과 kit `0.2.0`을 구현했다. 두 옵션 모두 기본값이면 기존 동작을 유지한다. 앱은 버전을 올릴 때 다시 빌드한다.
+- **T1** 옵션 선언만 추가했을 때 토큰 거절·설정 충돌 시험 2개가 실패했다. 구현 뒤에는 클레임 없음만 통과하고 문자열·빈 문자열·공백·JSON null·숫자·배열·빈 배열·객체·불리언은 모두 거절됐다. 허용 목록과 함께 켜면 설정 시 실패한다.
+- **기본값 비교** 게시본과 jar 해시가 같은 `0.1.0`과 새 버전에서 위 입력 모두 같은 사용자 정보가 반환됐다.
+- **JDK 21** 설정 없는 clean build는 23개 통과, 실제 시험 5개 건너뜀. 시험 프로젝트 설정으로 다시 빌드해 기존 25개(L1~L5 포함)와 T1 3개 모두 통과했다. 두 빌드의 jar SHA-256은 `a7f34a566959300ea9970dad3941d551252301e7c370dbdeffb64087b5cb7518`이다.
+- **이 시점 미검증** 구현 PR의 CI·리뷰, 사용자 머지, 게시 승인과 게시 후 익명 다운로드·해시 대조. AK-8b는 시작하지 않았다.
