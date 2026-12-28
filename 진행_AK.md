@@ -11,7 +11,7 @@
 | --- | --- | --- | --- | --- |
 | AK-1 | 저장소와 서버 모듈, 0.1.0 배포 | 명세 승인, 저장소 생성 승인 | auth-kit | **완료(2026-12-26)** |
 | AK-3 | doloop 서버 적용 | AK-1 완료 | doloop | **완료(2026-12-26)** |
-| AK-6 | desk를 전용 Supabase와 kit으로 전환 | AK-3 배포 뒤 이상 없음, 단계 명세 확정 | desk | **[명세](AK-6_구현명세.md) 확정(2026-12-26).** 6a·6b 완료 → **6c 구현 완료, desk PR #53 머지 대기** → 6d |
+| AK-6 | desk를 전용 Supabase와 kit으로 전환 | AK-3 배포 뒤 이상 없음, 단계 명세 확정 | desk | **[명세](AK-6_구현명세.md) 확정(2026-12-26).** 6a·6b·6c 완료 → **6d 진행 중** |
 | AK-2 | drawyourhtml 서버 적용 | AK-3 배포 뒤 이상 없음, 진행 중인 배포 작업 종료 | drawyourhtml | 대기 |
 | AK-7 | 관문: 앱별 토큰 구분 실제 시험 | 시험용 Supabase 프로젝트 생성 승인. 무료 자리 2개가 desk로 차므로 자리를 먼저 정한다 | auth-kit | 대기 |
 | AK-8 | drawyourhtml·libproject 묶기 | AK-2·AK-7 완료, 단계 명세 확정 | drawyourhtml, `choise-hun/libproject` | 대기(명세 없음) |
@@ -209,9 +209,9 @@ AK-8은 `choise-hun/libproject`를 새 폴더에 받아 진행한다. AK-8은 �
 - **미검증:** 실제 프로젝트 로그인과 메일(T20), 실기기의 메일 링크 복귀, Android 실행.
 - **콘솔에서 할 일:** 아래 AK-6c의 표에 모았다.
 
-### 2026-12-27 AK-6c 구현 완료
+### 2026-12-27 AK-6c 완료
 
-- desk [PR #53](https://github.com/choise-hun/dontcleanmydesk/pull/53). 웹은 같은 탭 이동, 앱은 인증 창(`expo-web-browser` 58.0.6)으로 Google 로그인을 한다. 자세한 내용은 desk의 `개발산출물/결과/AK-6c_Google_로그인.md`에 있다.
+- desk [PR #53](https://github.com/choise-hun/dontcleanmydesk/pull/53) 머지(`5e05197`). 웹은 같은 탭 이동, 앱은 인증 창(`expo-web-browser` 58.0.6)으로 Google 로그인을 한다. 자세한 내용은 desk의 `개발산출물/결과/AK-6c_Google_로그인.md`에 있다.
 - **T17~T19:** 통과. 가짜 인증 서버를 썼다. 단위 시험 359개. E2E 263개 가운데 한 번에 돌렸을 때 실패한 3개는 따로 다시 돌려 통과했다. 그중 `W1-04`는 정적 서버가 304를 주지 않으면 실패한다.
 - **사용자 결정(2026-12-27):** 버튼은 `로그인` 아래, Google 회색형, 취소와 오류 문구를 모두 보인다.
 - **명세와 달랐던 점:** `app.json`은 바꿀 필요가 없었다. 설치된 Expo의 권장판이 58.0.6이라 웹 문서의 58.1.0을 쓰지 않았다. §8 표에 없는 파일은 desk 결과 문서에 적었다.
